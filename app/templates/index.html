@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Video & Audio Downloader Không Logo Đa Định Dạng</title>
+    <meta name="description" content="Tải Video TikTok Không Logo, Tùy chọn Độ Phân Giải (1080p 60fps, 1080p, 720p, 480p) và MP3 Bitrate (320k, 192k, 128k). Real-time FFmpeg Streaming Pipe.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- CSS Style -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- Background Ambient Glow Effects -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
+
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-group">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>TikTok<span>Streamer</span></h1>
+                    <span class="badge">No Logo • 1080p 60fps FFmpeg Transcoder</span>
+                </div>
+            </div>
+            
+            {% if ffmpeg_available %}
+            <div class="ffmpeg-status-badge success" title="Máy chủ đã được tích hợp FFmpeg sẵn sàng transcode 1080p 60fps & đa độ phân giải.">
+                <span>⚡ FFmpeg Streaming Ready (1080p 60FPS)</span>
+            </div>
+            {% else %}
+            <div class="ffmpeg-warning-banner" title="FFmpeg chưa được cài trên máy chủ. Tùy chọn 'Gốc (Source)' vẫn hoạt động bình thường.">
+                <span>⚠️ Máy chủ chưa có FFmpeg (Chỉ tải file Gốc)</span>
+            </div>
+            {% endif %}
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Hero Title -->
+            <section class="hero-section">
+                <h2>Tải Video & Âm Thanh TikTok <span>Không Logo</span></h2>
+                <p>Tùy chọn độ phân giải 1080p 60fps, 1080p, 720p, 480p hoặc nhạc MP3 320k. Transcode luồng trực tiếp cực nhanh.</p>
+            </section>
+
+            <!-- Search / Input Card -->
+            <div class="glass-card input-card">
+                <div class="input-wrapper">
+                    <div class="input-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                        </svg>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="urlInput" 
+                        placeholder="Dán link TikTok tại đây (vt.tiktok.com/... hoặc tiktok.com/@user/video/...)" 
+                        autocomplete="off"
+                        spellcheck="false"
+                    />
+                    <button type="button" id="clearBtn" class="action-icon-btn hidden" title="Xóa">
+                        ✕
+                    </button>
+                    <button type="button" id="pasteBtn" class="btn-secondary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                        </svg>
+                        <span>Dán</span>
+                    </button>
+                    <button type="button" id="analyzeBtn" class="btn-primary">
+                        <span class="btn-text">⚡ Phân Tích</span>
+                        <div class="btn-spinner hidden"></div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alert Error Box -->
+            <div id="alertBox" class="alert-box hidden">
+                <span class="alert-icon">⚠️</span>
+                <span id="alertMessage" class="alert-message">Đường dẫn không hợp lệ.</span>
+            </div>
+
+            <!-- Skeleton Loading Card -->
+            <div id="skeletonCard" class="glass-card skeleton-card hidden">
+                <div class="skeleton-left">
+                    <div class="skeleton-thumb pulse"></div>
+                </div>
+                <div class="skeleton-right">
+                    <div class="skeleton-line title pulse"></div>
+                    <div class="skeleton-line author pulse"></div>
+                    <div class="skeleton-line stats pulse"></div>
+                    <div class="skeleton-box options pulse"></div>
+                </div>
+            </div>
+
+            <!-- Result Card -->
+            <div id="resultCard" class="glass-card result-card hidden">
+                <div class="result-layout">
+                    
+                    <!-- Left: Media Preview Poster -->
+                    <div class="result-media">
+                        <div class="media-container">
+                            <img id="mediaCover" src="" alt="TikTok Cover" />
+                            <div class="duration-tag" id="mediaDuration">00:00</div>
+                            <a id="playPreviewBtn" href="#" target="_blank" class="play-overlay" title="Xem trước">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+                                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Right: Details & Downloader Controls -->
+                    <div class="result-details">
+                        
+                        <!-- Author Header -->
+                        <div class="author-header">
+                            <img id="authorAvatar" src="" alt="Avatar" class="author-avatar" />
+                            <div class="author-info">
+                                <h4 id="authorNickname">Name</h4>
+                                <span id="authorUsername">@username</span>
+                            </div>
+                            <span id="postTypeBadge" class="post-type-badge hidden">📸 Slideshow Ảnh</span>
+                        </div>
+
+                        <!-- Caption / Title -->
+                        <p id="videoTitle" class="video-title">TikTok Caption Title</p>
+
+                        <!-- Stats Pills -->
+                        <div class="stats-group">
+                            <span class="stat-pill" title="Lượt xem">👁️ <span id="statViews">0</span></span>
+                            <span class="stat-pill" title="Lượt thích">❤️ <span id="statLikes">0</span></span>
+                            <span class="stat-pill" title="Bình luận">💬 <span id="statComments">0</span></span>
+                            <span class="stat-pill" title="Chia sẻ">🔁 <span id="statShares">0</span></span>
+                        </div>
+
+                        <!-- Media Format Tabs -->
+                        <div class="format-tabs">
+                            <button type="button" class="tab-btn active" data-tab="video" id="videoTabBtn">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                                </svg>
+                                <span>Video MP4 (Không Logo)</span>
+                            </button>
+                            <button type="button" class="tab-btn" data-tab="audio" id="audioTabBtn">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M9 18V5l12-2v13"></path>
+                                    <circle cx="6" cy="18" r="3"></circle>
+                                    <circle cx="18" cy="16" r="3"></circle>
+                                </svg>
+                                <span>Nhạc MP3</span>
+                            </button>
+                            <button type="button" class="tab-btn hidden" data-tab="images" id="imagesTabBtn">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <polyline points="21 15 16 10 5 21"></polyline>
+                                </svg>
+                                <span>Tải Ảnh HD</span>
+                            </button>
+                        </div>
+
+                        <!-- Video Option Controls -->
+                        <div id="videoOptions" class="options-panel tab-content active">
+                            <label class="section-label">Chọn độ phân giải Video (Transcoded via FFmpeg):</label>
+                            <div class="preset-grid">
+                                <div class="preset-card" data-quality="1080p60">
+                                    <div class="preset-badge">1080p 60fps</div>
+                                    <div class="preset-desc">Full HD Ultra 60 FPS • CRF 20</div>
+                                    <span class="pro-tag">Ultra 60FPS</span>
+                                </div>
+                                <div class="preset-card" data-quality="1080p">
+                                    <div class="preset-badge">1080p</div>
+                                    <div class="preset-desc">Full HD • CRF 22</div>
+                                </div>
+                                <div class="preset-card active" data-quality="720p">
+                                    <div class="preset-badge">720p</div>
+                                    <div class="preset-desc">HD Standard • CRF 24</div>
+                                    <span class="recommended-tag">Khuyên dùng</span>
+                                </div>
+                                <div class="preset-card" data-quality="480p">
+                                    <div class="preset-badge">480p</div>
+                                    <div class="preset-desc">SD Mobile • CRF 26</div>
+                                </div>
+                                <div class="preset-card" data-quality="original">
+                                    <div class="preset-badge">Gốc</div>
+                                    <div class="preset-desc">No Transcode • Max Speed</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Audio Option Controls -->
+                        <div id="audioOptions" class="options-panel tab-content">
+                            <label class="section-label">Chọn Bitrate âm thanh MP3:</label>
+                            <div class="preset-grid">
+                                <div class="preset-card" data-quality="320k">
+                                    <div class="preset-badge">320kbps</div>
+                                    <div class="preset-desc">HQ Audio • Lossless feel</div>
+                                </div>
+                                <div class="preset-card active" data-quality="192k">
+                                    <div class="preset-badge">192kbps</div>
+                                    <div class="preset-desc">Standard HQ</div>
+                                    <span class="recommended-tag">Khuyên dùng</span>
+                                </div>
+                                <div class="preset-card" data-quality="128k">
+                                    <div class="preset-badge">128kbps</div>
+                                    <div class="preset-desc">Economy • Small size</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Images Gallery Panel (for Photo Posts) -->
+                        <div id="imagesOptions" class="options-panel tab-content">
+                            <label class="section-label">Danh sách ảnh trong bài viết:</label>
+                            <div id="imagesGrid" class="images-grid"></div>
+                        </div>
+
+                        <!-- Final Download Action -->
+                        <div class="action-footer">
+                            <button type="button" id="triggerDownloadBtn" class="btn-download">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                                <span id="downloadBtnText">Tải Video MP4 (720p)</span>
+                            </button>
+                        </div>
+
+                        <!-- Active Stream Status -->
+                        <div id="downloadStatus" class="download-status hidden">
+                            <div class="status-spinner"></div>
+                            <span>Đang khởi tạo luồng transcode và tải xuống...</span>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Features Highlights Section -->
+            <section class="features-grid">
+                <div class="glass-card feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>FFmpeg Pipe Streaming</h3>
+                    <p>Stream trực tiếp byte dữ liệu về máy người dùng qua luồng `pipe:1`. Không ghi file rác lên ổ cứng máy chủ.</p>
+                </div>
+                <div class="glass-card feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Bóc Tách Không Logo</h3>
+                    <p>Trích xuất trực tiếp liên kết nguồn HD không logo từ server TikTok với độ tin cậy và tốc độ tối đa.</p>
+                </div>
+                <div class="glass-card feature-card">
+                    <div class="feature-icon">🎛️</div>
+                    <h3>Resolution & Bitrate Selector</h3>
+                    <p>Tùy chọn linh hoạt độ phân giải 1080p 60fps, 1080p, 720p, 480p cho video và bitrate 320k, 192k, 128k cho file MP3.</p>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>© 2026 TikTok Video & Audio Downloader • Built with FastAPI & FFmpeg</p>
+        </footer>
+
+    </div>
+
+    <!-- JS Main Script -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
